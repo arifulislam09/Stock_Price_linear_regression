@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Price Predictor</title>
+    <style>
+      :root {
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #f4f6f8;
+        color: #1f2937;
+      }
+      .container {
+        max-width: 720px;
+        margin: 40px auto;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+      h1 {
+        margin-top: 0;
+        margin-bottom: 8px;
+      }
+      p {
+        margin-top: 0;
+        color: #4b5563;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+      }
+      button {
+        margin-top: 16px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .result {
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #eff6ff;
+      }
+      .error {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Stock Price Predictor</h1>
+      <p>Enter feature values to predict the close price.</p>
+      <form id="predict-form">
+        <div class="grid">
+          <div>
+            <label for="open">Open</label>
+            <input id="open" name="Open" type="number" step="any" required />
+          </div>
+          <div>
+            <label for="high">High</label>
+            <input id="high" name="High" type="number" step="any" required />
+          </div>
+          <div>
+            <label for="low">Low</label>
+            <input id="low" name="Low" type="number" step="any" required />
+          </div>
+          <div>
+            <label for="volume">Volume</label>
+            <input id="volume" name="Volume" type="number" step="any" required />
+          </div>
+          <div>
+            <label for="ma10">MA10</label>
+            <input id="ma10" name="MA10" type="number" step="any" required />
+          </div>
+          <div>
+            <label for="ma50">MA50</label>
+            <input id="ma50" name="MA50" type="number" step="any" required />
+          </div>
+        </div>
+        <button type="submit">Predict Close Price</button>
+      </form>
+      <div id="result" class="result" hidden></div>
+    </main>
+    <script>
+      const form = document.getElementById("predict-form");
+      const resultBox = document.getElementById("result");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        resultBox.hidden = true;
+        resultBox.classList.remove("error");
+        resultBox.textContent = "Predicting...";
+        resultBox.hidden = false;
+
+        const payload = {};
+        for (const [key, value] of new FormData(form).entries()) {
+          payload[key] = Number(value);
+        }
+
+        try {
+          const response = await fetch("/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Prediction failed");
+          }
+
+          resultBox.textContent = `Predicted Close Price: ${data.predicted_close.toFixed(4)}`;
+        } catch (error) {
+          resultBox.classList.add("error");
+          resultBox.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>
